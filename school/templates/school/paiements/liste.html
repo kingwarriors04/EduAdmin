@@ -1,0 +1,37 @@
+{% extends 'school/base.html' %}
+{% block title %}Paiements{% endblock %}
+{% block page_title %}Paiements{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div><h2>Liste des Paiements</h2><div class="breadcrumb">{{ paiements.count }} paiement(s)</div></div>
+    <a href="{% url 'paiement_ajouter' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Nouveau Paiement</a>
+</div>
+
+<div class="table-container">
+    <div class="table-responsive">
+        <table>
+            <thead><tr><th>Élève</th><th>Date</th><th>Montant</th><th>Motif</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for p in paiements %}
+                <tr>
+                    <td><a href="{% url 'eleve_detail' p.eleve.pk %}" style="color:var(--primary);font-weight:500;">{{ p.eleve.prenom }} {{ p.eleve.nom }}</a></td>
+                    <td style="color:var(--text-muted);">{{ p.date|date:"d/m/Y" }}</td>
+                    <td style="font-weight:700;">{{ p.montant|floatformat:0 }} FCFA</td>
+                    <td style="color:var(--text-muted);">{{ p.motif|default:"—" }}</td>
+                    <td><span class="tag {% if p.statut == 'Payé' %}tag-success{% else %}tag-warning{% endif %}">{{ p.statut }}</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <a href="{% url 'paiement_modifier' p.pk %}"  class="btn-icon edit"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'paiement_supprimer' p.pk %}" class="btn-icon delete"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6"><div class="empty-state"><i class="fas fa-money-bill-wave"></i><p>Aucun paiement enregistré</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

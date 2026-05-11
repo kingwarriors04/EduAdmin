@@ -1,0 +1,37 @@
+{% extends 'school/base.html' %}
+{% block title %}Notes{% endblock %}
+{% block page_title %}Notes{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div><h2>Liste des Notes</h2><div class="breadcrumb">{{ notes.count }} note(s)</div></div>
+    <a href="{% url 'note_ajouter' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Nouvelle Note</a>
+</div>
+
+<div class="table-container">
+    <div class="table-responsive">
+        <table>
+            <thead><tr><th>Élève</th><th>Matière</th><th>Trimestre</th><th>Note</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for n in notes %}
+                <tr>
+                    <td><a href="{% url 'eleve_detail' n.eleve.pk %}" style="color:var(--primary);font-weight:500;">{{ n.eleve.prenom }} {{ n.eleve.nom }}</a></td>
+                    <td>{{ n.matiere.nom }}</td>
+                    <td><span class="tag tag-gray">Trimestre {{ n.trimestre }}</span></td>
+                    <td><span class="tag {% if n.valeur >= 10 %}tag-success{% elif n.valeur >= 5 %}tag-warning{% else %}tag-danger{% endif %}">{{ n.valeur }}/20</span></td>
+                    <td style="color:var(--text-muted);font-size:.83rem;">{{ n.date_saisie|date:"d/m/Y" }}</td>
+                    <td>
+                        <div class="action-btns">
+                            <a href="{% url 'note_modifier' n.pk %}"  class="btn-icon edit"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'note_supprimer' n.pk %}" class="btn-icon delete"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6"><div class="empty-state"><i class="fas fa-star"></i><p>Aucune note enregistrée</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'school/base.html' %}
+{% block title %}Matières{% endblock %}
+{% block page_title %}Matières{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div><h2>Liste des Matières</h2><div class="breadcrumb">{{ matieres.count }} matière(s)</div></div>
+    <a href="{% url 'matiere_ajouter' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Nouvelle Matière</a>
+</div>
+
+<div class="table-container">
+    <div class="table-responsive">
+        <table>
+            <thead><tr><th>Matière</th><th>Classe</th><th>Coefficient</th><th>Enseignants</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for m in matieres %}
+                <tr>
+                    <td style="font-weight:600;">{{ m.nom }}</td>
+                    <td><span class="tag tag-primary">{{ m.classe }}</span></td>
+                    <td><span class="tag tag-gray">Coeff. {{ m.coefficient }}</span></td>
+                    <td style="font-size:.83rem;color:var(--text-muted);">
+                        {% for e in m.enseignants.all %}{{ e.prenom }} {{ e.nom }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+                    </td>
+                    <td>
+                        <div class="action-btns">
+                            <a href="{% url 'matiere_modifier' m.pk %}"  class="btn-icon edit"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'matiere_supprimer' m.pk %}" class="btn-icon delete"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5"><div class="empty-state"><i class="fas fa-book"></i><p>Aucune matière</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'school/base.html' %}
+{% load widget_tweaks %}
+{% block title %}{{ titre }}{% endblock %}
+{% block page_title %}{{ titre }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>{{ titre }}</h2>
+        <div class="breadcrumb">Remplissez le formulaire ci-dessous</div>
+    </div>
+    <a href="javascript:history.back()" class="btn btn-outline">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</div>
+
+<div class="form-container">
+    <div class="card">
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}
+                        <span style="color:var(--danger);">*</span>
+                        {% endif %}
+                    </label>
+                    {% render_field field class="form-control" %}
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                        <div style="color:var(--danger);font-size:.78rem;margin-top:4px;">
+                            <i class="fas fa-exclamation-circle"></i> {{ error }}
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    {% if field.help_text %}
+                    <div style="font-size:.75rem;color:var(--text-muted);margin-top:3px;">
+                        {{ field.help_text }}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <div style="display:flex;gap:10px;margin-top:24px;padding-top:16px;border-top:1px solid var(--border);">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-save"></i> {{ bouton }}
+                    </button>
+                    <a href="javascript:history.back()" class="btn btn-outline btn-lg">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

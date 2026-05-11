@@ -1,0 +1,111 @@
+{% extends 'school/base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% load static %}{% static 'school/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Stat Cards ── -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-user-graduate"></i></div>
+        <div class="stat-info">
+            <h4>{{ total_eleves }}</h4>
+            <p>Élèves actifs</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-user-tie"></i></div>
+        <div class="stat-info">
+            <h4>{{ total_enseignants }}</h4>
+            <p>Enseignants</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon yellow"><i class="fas fa-chalkboard"></i></div>
+        <div class="stat-info">
+            <h4>{{ total_classes }}</h4>
+            <p>Classes</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon red"><i class="fas fa-exclamation-circle"></i></div>
+        <div class="stat-info">
+            <h4>{{ impayes }}</h4>
+            <p>Paiements en attente</p>
+        </div>
+    </div>
+</div>
+
+<!-- ── Finance + Classes ── -->
+<div class="grid-2">
+
+    <!-- Suivi financier -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-chart-pie"></i> Suivi financier</h3>
+        </div>
+        <div class="card-body">
+            <div style="margin-bottom:16px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:7px;">
+                    <span style="font-size:.83rem;color:var(--text-muted);">Taux de recouvrement</span>
+                    <strong>{{ taux_recouvrement }}%</strong>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar green" style="width:{{ taux_recouvrement }}%;"></div>
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;">
+                <div class="finance-mini-card">
+                    <div class="amount" style="color:var(--success);">{{ total_paye|floatformat:0 }}</div>
+                    <div class="label">FCFA collectés</div>
+                </div>
+                <div class="finance-mini-card">
+                    <div class="amount" style="color:var(--text);">{{ total_du|floatformat:0 }}</div>
+                    <div class="label">FCFA total dû</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats par classe -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-school"></i> Par classe</h3>
+        </div>
+        <div style="overflow:auto;">
+            <table>
+                <thead>
+                    <tr><th>Classe</th><th>Élèves</th><th>Moyenne</th></tr>
+                </thead>
+                <tbody>
+                    {% for c in classes %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'classe_detail' c.pk %}"
+                               style="color:var(--primary);font-weight:600;">{{ c.nom }}</a>
+                        </td>
+                        <td><span class="tag tag-primary">{{ c.nb_eleves }}</span></td>
+                        <td>
+                            {% if c.moyenne %}
+                            <span class="tag {% if c.moyenne >= 10 %}tag-success{% else %}tag-danger{% endif %}">
+                                {{ c.moyenne|floatformat:2 }}/20
+                            </span>
+                            {% else %}<span class="tag tag-gray">—</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px;">
+                        Aucune classe
+                    </td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

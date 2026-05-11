@@ -1,0 +1,53 @@
+{% extends 'school/base.html' %}
+{% block title %}Emplois du Temps{% endblock %}
+{% block page_title %}Emplois du Temps{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div><h2>Emplois du Temps</h2><div class="breadcrumb">{{ emplois.count }} créneau(x)</div></div>
+    <a href="{% url 'emploi_ajouter' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Nouveau Créneau</a>
+</div>
+
+<div class="card" style="margin-bottom:15px;">
+    <div class="card-body" style="padding:14px 18px;">
+        <form method="GET" class="filter-bar">
+            <label style="font-size:.83rem;font-weight:500;">Classe :</label>
+            <select name="classe" onchange="this.form.submit()">
+                <option value="">Toutes</option>
+                {% for c in classes %}
+                <option value="{{ c.pk }}" {% if classe_filtre == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.nom }}</option>
+                {% endfor %}
+            </select>
+            {% if classe_filtre %}<a href="{% url 'emplois_liste' %}" class="btn btn-outline btn-sm"><i class="fas fa-times"></i></a>{% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="table-container">
+    <div class="table-responsive">
+        <table>
+            <thead><tr><th>Jour</th><th>Horaire</th><th>Classe</th><th>Matière</th><th>Enseignant</th><th>Salle</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for emp in emplois %}
+                <tr>
+                    <td><span class="tag tag-primary">{{ emp.jour }}</span></td>
+                    <td style="font-weight:500;">{{ emp.heure_debut|time:"H:i" }} → {{ emp.heure_fin|time:"H:i" }}</td>
+                    <td>{{ emp.classe.nom }}</td>
+                    <td>{{ emp.matiere.nom }}</td>
+                    <td>{{ emp.enseignant|default:"—" }}</td>
+                    <td style="color:var(--text-muted);">{{ emp.salle|default:"—" }}</td>
+                    <td>
+                        <div class="action-btns">
+                            <a href="{% url 'emploi_modifier' emp.pk %}"  class="btn-icon edit"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'emploi_supprimer' emp.pk %}" class="btn-icon delete"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7"><div class="empty-state"><i class="fas fa-calendar-alt"></i><p>Aucun créneau</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

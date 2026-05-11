@@ -1,0 +1,48 @@
+{% extends 'school/base.html' %}
+{% block title %}{{ enseignant }}{% endblock %}
+{% block page_title %}Fiche Enseignant{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>{{ enseignant.prenom }} {{ enseignant.nom }}</h2>
+        <div class="breadcrumb">{{ enseignant.specialite }}</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+        <a href="{% url 'enseignant_modifier' enseignant.pk %}" class="btn btn-primary"><i class="fas fa-edit"></i> Modifier</a>
+        <a href="{% url 'enseignants_liste' %}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Retour</a>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header"><h3>Informations personnelles</h3></div>
+        <div class="card-body">
+            <table style="width:100%;">
+                <tr><td style="color:var(--text-muted);padding:8px 0;width:42%;">Nom complet</td><td style="font-weight:500;">{{ enseignant.prenom }} {{ enseignant.nom }}</td></tr>
+                <tr><td style="color:var(--text-muted);padding:8px 0;">Email</td><td>{{ enseignant.email|default:"—" }}</td></tr>
+                <tr><td style="color:var(--text-muted);padding:8px 0;">Téléphone</td><td>{{ enseignant.telephone|default:"—" }}</td></tr>
+                <tr><td style="color:var(--text-muted);padding:8px 0;">Spécialité</td><td>{{ enseignant.specialite }}</td></tr>
+                <tr><td style="color:var(--text-muted);padding:8px 0;">Contrat</td>
+                    <td><span class="tag {% if enseignant.contrat == 'CDI' %}tag-success{% elif enseignant.contrat == 'CDD' %}tag-warning{% else %}tag-gray{% endif %}">{{ enseignant.contrat }}</span></td>
+                </tr>
+                <tr><td style="color:var(--text-muted);padding:8px 0;">Date d'embauche</td><td>{{ enseignant.date_embauche|date:"d/m/Y" }}</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-book"></i> Matières enseignées</h3></div>
+        <div class="card-body">
+            {% for m in matieres %}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);">
+                <span style="font-weight:500;">{{ m.nom }}</span>
+                <span class="tag tag-primary">{{ m.classe }}</span>
+            </div>
+            {% empty %}
+            <div class="empty-state"><i class="fas fa-book"></i><p>Aucune matière assignée</p></div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

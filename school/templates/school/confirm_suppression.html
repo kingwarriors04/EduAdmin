@@ -1,0 +1,29 @@
+{% extends 'school/base.html' %}
+{% block title %}Confirmation{% endblock %}
+{% block page_title %}Confirmation de suppression{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="card">
+        <div class="card-body" style="text-align:center;padding:50px 30px;">
+            <div style="font-size:3.5rem;color:var(--danger);margin-bottom:16px;">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 style="margin-bottom:10px;font-size:1.2rem;">Confirmer la suppression</h3>
+            <p style="color:var(--text-muted);margin-bottom:28px;line-height:1.6;">
+                Voulez-vous vraiment supprimer <strong>« {{ objet }} »</strong> ?<br>
+                <span style="font-size:.85rem;">Cette action est <strong>irréversible</strong>.</span>
+            </p>
+            <form method="POST" style="display:inline-flex;gap:12px;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-lg">
+                    <i class="fas fa-trash"></i> Oui, supprimer
+                </button>
+                <a href="javascript:history.back()" class="btn btn-outline btn-lg">
+                    <i class="fas fa-times"></i> Annuler
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

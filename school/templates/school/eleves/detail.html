@@ -1,0 +1,99 @@
+{% extends 'school/base.html' %}
+{% block title %}{{ eleve }}{% endblock %}
+{% block page_title %}Fiche Élève{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>{{ eleve.prenom }} {{ eleve.nom }}</h2>
+        <div class="breadcrumb">Matricule : {{ eleve.matricule }}</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+        <a href="{% url 'eleve_modifier' eleve.pk %}" class="btn btn-primary"><i class="fas fa-edit"></i> Modifier</a>
+        <a href="{% url 'eleves_liste' %}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Retour</a>
+    </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:20px;">
+    <div class="card">
+        <div class="card-header"><h3>Informations</h3></div>
+        <div class="card-body">
+            <table style="width:100%;">
+                <tr><td style="color:var(--text-muted);padding:7px 0;width:45%;">Classe</td>
+                    <td>{% if eleve.classe %}<span class="tag tag-primary">{{ eleve.classe }}</span>{% else %}—{% endif %}</td></tr>
+                <tr><td style="color:var(--text-muted);padding:7px 0;">Sexe</td><td>{{ eleve.get_sexe_display }}</td></tr>
+                <tr><td style="color:var(--text-muted);padding:7px 0;">Date de naissance</td><td>{{ eleve.naissance|date:"d/m/Y" }}</td></tr>
+                <tr><td style="color:var(--text-muted);padding:7px 0;">Lieu de naissance</td><td>{{ eleve.lieu_naissance|default:"—" }}</td></tr>
+                <tr><td style="color:var(--text-muted);padding:7px 0;">Tuteur</td><td>{{ eleve.nom_tuteur|default:"—" }}</td></tr>
+                <tr><td style="color:var(--text-muted);padding:7px 0;">Tél. Tuteur</td><td>{{ eleve.telephone_tuteur|default:"—" }}</td></tr>
+                <tr><td style="color:var(--text-muted);padding:7px 0;">Statut</td>
+                    <td><span class="tag {% if eleve.actif %}tag-success{% else %}tag-danger{% endif %}">
+                        {% if eleve.actif %}Actif{% else %}Inactif{% endif %}
+                    </span></td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3>Résumé académique</h3></div>
+        <div class="card-body" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:160px;">
+            <div style="font-size:3rem;font-weight:800;color:{% if moyenne and moyenne >= 10 %}var(--success){% else %}var(--danger){% endif %};">
+                {% if moyenne %}{{ moyenne|floatformat:2 }}{% else %}—{% endif %}
+            </div>
+            <div style="color:var(--text-muted);margin:5px 0;font-size:.85rem;">Moyenne générale / 20</div>
+            <div style="font-size:.8rem;color:var(--text-muted);">{{ notes.count }} note(s) enregistrée(s)</div>
+        </div>
+    </div>
+</div>
+
+<!-- Notes -->
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-header">
+        <h3><i class="fas fa-star-half-alt"></i> Notes</h3>
+        <a href="{% url 'note_ajouter' %}" class="btn btn-success btn-sm"><i class="fas fa-plus"></i> Ajouter</a>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead><tr><th>Matière</th><th>Trimestre</th><th>Note</th><th>Commentaire</th><th>Date</th></tr></thead>
+            <tbody>
+                {% for n in notes %}
+                <tr>
+                    <td style="font-weight:500;">{{ n.matiere.nom }}</td>
+                    <td><span class="tag tag-gray">T{{ n.trimestre }}</span></td>
+                    <td><span class="tag {% if n.valeur >= 10 %}tag-success{% elif n.valeur >= 5 %}tag-warning{% else %}tag-danger{% endif %}">{{ n.valeur }}/20</span></td>
+                    <td style="color:var(--text-muted);font-size:.83rem;">{{ n.commentaire|default:"—" }}</td>
+                    <td style="color:var(--text-muted);font-size:.83rem;">{{ n.date_saisie|date:"d/m/Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5"><div class="empty-state"><i class="fas fa-star"></i><p>Aucune note</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Paiements -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-money-bill-wave"></i> Paiements</h3>
+        <a href="{% url 'paiement_ajouter' %}" class="btn btn-warning btn-sm"><i class="fas fa-plus"></i> Ajouter</a>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead><tr><th>Date</th><th>Montant</th><th>Motif</th><th>Statut</th></tr></thead>
+            <tbody>
+                {% for p in paiements %}
+                <tr>
+                    <td>{{ p.date|date:"d/m/Y" }}</td>
+                    <td style="font-weight:700;">{{ p.montant|floatformat:0 }} FCFA</td>
+                    <td style="color:var(--text-muted);">{{ p.motif|default:"—" }}</td>
+                    <td><span class="tag {% if p.statut == 'Payé' %}tag-success{% else %}tag-warning{% endif %}">{{ p.statut }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4"><div class="empty-state"><i class="fas fa-money-bill-wave"></i><p>Aucun paiement</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

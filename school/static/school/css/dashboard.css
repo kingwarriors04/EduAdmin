@@ -1,0 +1,20 @@
+/* Styles spécifiques au dashboard */
+/* La majorité des styles sont dans style.css */
+
+.finance-mini-card {
+    text-align: center;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 10px;
+}
+
+.finance-mini-card .amount {
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.finance-mini-card .label {
+    font-size: .75rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+}

@@ -1,0 +1,90 @@
+{% extends 'school/base.html' %}
+{% block title %}{{ classe.nom }}{% endblock %}
+{% block page_title %}{{ classe.nom }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>{{ classe.nom }}</h2>
+        <div class="breadcrumb">{{ classe.description|default:"Pas de description" }}</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+        <a href="{% url 'classe_modifier' classe.pk %}" class="btn btn-primary"><i class="fas fa-edit"></i> Modifier</a>
+        <a href="{% url 'classes_liste' %}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Retour</a>
+    </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:20px;">
+    <!-- Élèves -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-user-graduate"></i> Élèves ({{ eleves.count }})</h3>
+            <a href="{% url 'eleve_ajouter' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i></a>
+        </div>
+        <div style="overflow:auto;max-height:280px;">
+            <table>
+                <thead><tr><th>Nom</th><th>Matricule</th><th>Statut</th></tr></thead>
+                <tbody>
+                    {% for e in eleves %}
+                    <tr>
+                        <td><a href="{% url 'eleve_detail' e.pk %}" style="color:var(--primary);font-weight:500;">{{ e.prenom }} {{ e.nom }}</a></td>
+                        <td style="font-size:.8rem;font-family:monospace;">{{ e.matricule }}</td>
+                        <td><span class="tag {% if e.actif %}tag-success{% else %}tag-danger{% endif %}">{% if e.actif %}Actif{% else %}Inactif{% endif %}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:20px;">Aucun élève</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Matières -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-book"></i> Matières ({{ matieres.count }})</h3>
+        </div>
+        <div style="overflow:auto;max-height:280px;">
+            <table>
+                <thead><tr><th>Matière</th><th>Coeff.</th></tr></thead>
+                <tbody>
+                    {% for m in matieres %}
+                    <tr>
+                        <td>{{ m.nom }}</td>
+                        <td><span class="tag tag-primary">{{ m.coefficient }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" style="text-align:center;color:var(--text-muted);padding:20px;">Aucune matière</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Emploi du temps -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-calendar-alt"></i> Emploi du Temps</h3>
+        <a href="{% url 'emploi_ajouter' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i></a>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead><tr><th>Jour</th><th>Horaire</th><th>Matière</th><th>Enseignant</th><th>Salle</th></tr></thead>
+            <tbody>
+                {% for emp in emplois %}
+                <tr>
+                    <td><span class="tag tag-primary">{{ emp.jour }}</span></td>
+                    <td style="font-weight:500;">{{ emp.heure_debut|time:"H:i" }} → {{ emp.heure_fin|time:"H:i" }}</td>
+                    <td>{{ emp.matiere.nom }}</td>
+                    <td>{{ emp.enseignant|default:"—" }}</td>
+                    <td style="color:var(--text-muted);">{{ emp.salle|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">Aucun créneau</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

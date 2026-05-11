@@ -1,0 +1,141 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduAdmin — {% block title %}Dashboard{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'school/css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i>
+            <span>EduAdmin</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+
+    <nav class="sidebar-nav">
+        <ul>
+            <li>
+                <a href="{% url 'dashboard' %}"
+                   class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-tachometer-alt"></i><span>Tableau de bord</span>
+                </a>
+            </li>
+
+            <li class="nav-section">Académique</li>
+
+            <li>
+                <a href="{% url 'classes_liste' %}"
+                   class="{% if 'classe' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-chalkboard"></i><span>Classes</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'enseignants_liste' %}"
+                   class="{% if 'enseignant' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-user-tie"></i><span>Enseignants</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'eleves_liste' %}"
+                   class="{% if 'eleve' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-user-graduate"></i><span>Élèves</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'matieres_liste' %}"
+                   class="{% if 'matiere' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-book"></i><span>Matières</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'emplois_liste' %}"
+                   class="{% if 'emploi' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-calendar-alt"></i><span>Emplois du temps</span>
+                </a>
+            </li>
+
+            <li class="nav-section">Évaluation & Finances</li>
+
+            <li>
+                <a href="{% url 'notes_liste' %}"
+                   class="{% if 'note' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-star-half-alt"></i><span>Notes</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'paiements_liste' %}"
+                   class="{% if 'paiement' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Paiements</span>
+                    {% if impayes > 0 %}
+                    <span class="badge-pill">{{ impayes }}</span>
+                    {% endif %}
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="{% url 'logout' %}" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i><span>Déconnexion</span>
+        </a>
+    </div>
+</aside>
+
+<!-- ══════════ MAIN ══════════ -->
+<div class="main-wrapper" id="mainWrapper">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <span class="page-title">{% block page_title %}Dashboard{% endblock %}</span>
+        </div>
+        <div class="topbar-right">
+            <div class="quick-actions">
+                <a href="{% url 'eleve_ajouter' %}"   class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Élève</a>
+                <a href="{% url 'note_ajouter' %}"    class="btn btn-success btn-sm"><i class="fas fa-plus"></i> Note</a>
+                <a href="{% url 'paiement_ajouter' %}" class="btn btn-warning btn-sm"><i class="fas fa-plus"></i> Paiement</a>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar">{{ request.user.username|first|upper }}</div>
+                <span>{{ request.user.username }}</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MESSAGES FLASH -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"></i>
+            {{ message }}
+            <button class="close-alert" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- CONTENU -->
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+
+</div>
+
+<script src="{% static 'school/js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
